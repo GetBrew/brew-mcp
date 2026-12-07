@@ -1,0 +1,44 @@
+---
+description: Safety rules for the Brew MCP tools. Use when designing or sending email, importing or deleting contacts, building automations, or managing sending domains with Brew.
+alwaysApply: false
+---
+
+# Using Brew safely
+
+Brew sends real email to real people. These rules apply to every Brew MCP tool call from the plugin server `brew` (`https://brew.new/api/mcp`).
+
+## Before any call
+
+- Use only tool names the connection lists. `get_brew_capabilities` returns the current catalog and, with `tool` or `topic`, the schema for one tool. Do not guess names or fields.
+- Never invent an id. `emailId`, `audienceId`, `domainId`, `automationId`, `triggerEventId`, `sendId` and `brand_id` come from a Brew result (`list_emails`, `list_audiences`, `list_domains`, `list_automations`, `list_triggers`, `get_email_analytics`, `list_brands`).
+- On a connection that covers several brands or an organization, call `list_brands` and ask the user which brand to use. There is no default brand. Pass the same `brand_id` on every step and never mix ids across brands.
+
+## Anything that reaches people
+
+- Send a test first: `send_email` with `test: true` and one `to` address. Wait for the user to say the test looks right.
+- Before a live send, show the user the email preview or its Open-in-Brew link, the subject, the sending domain, the audience name and the current recipient count (`list_audiences` with the `audienceId` and `include: ["count"]`, or `search_contacts` with `count: true` for `audienceId: "all"`).
+- Call `send_email`, `run_automation`, `fire_trigger_event`, `resume_email_send`, `resume_audience_run` and a publishing `save_automation` without `confirmed` first. On OAuth and organization connections Brew answers `confirmation_required` and does nothing. Show that request to the user. Only after they approve, repeat the same call with `confirmed: true` and the returned `confirmation_id`.
+- Never set `confirmed: true` on a first call, never reuse a `confirmation_id` for different arguments, and never treat an earlier approval as approval for a new send.
+- Pass a new `idempotency_key` for each intended send, launch or trigger fire, and reuse that same key when retrying it, so a retry cannot send twice.
+- A test with `testRecipient` on `test_automation` delivers real email. Omit `testRecipient` unless the user asked for delivery.
+
+## Contacts and consent
+
+- Import only people who opted in. Run `import_contacts` or `import_contacts_csv` with `dryRun: true` first and show the counts.
+- A real import returns `confirmation_required` with how many rows create a subscribed contact. Show it and wait for approval.
+- Brew never re-subscribes a contact who opted out. Do not try to work around that.
+- `search_contacts`, `list_domain_unsubscribes` and `list_webhook_events` return personal data. Show only what the user asked for, and do not paste contact lists into files, commits or logs.
+
+## Destructive actions
+
+- `delete_contacts`, `delete_email`, `delete_audience`, `delete_automation`, `delete_trigger`, `delete_domain`, `delete_contact_field`, `delete_email_group` and `delete_brand_image` are permanent. Name exactly what will be removed, ask first, and follow the same confirmation flow.
+- `cancel_email_send` stops remaining deliveries. Email already delivered cannot be recalled. Say so.
+
+## Costs and limits
+
+- Some tools use AI credits or plan allowance, for example `create_email`, `edit_email`, `audit_email`, `test_email_rendering`, `create_inbox_placement_test` and `validate_contacts`. Say so before running a paid check the user did not ask for. `get_usage` reads the plan, credits and monthly send allowance.
+- A live campaign needs a verified marketing sending domain (`list_domains`). Brew cannot edit the user's DNS: show the records from `create_domain` and let the user publish them before `verify_domain`.
+
+## Secrets
+
+- The plugin signs in with OAuth. Do not ask the user for a Brew API key, and never write a key or token into source code, config committed to git, or chat.
