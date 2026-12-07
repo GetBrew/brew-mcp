@@ -4,10 +4,15 @@
     "name": "Brew",
     "email": "support@brew.new"
   },
+  "metadata": {
+    "description": "Brew's official plugin: hosted MCP server, skills and a safety rule for AI email marketing.",
+    "version": "1.1.0"
+  },
   "plugins": [
     {
       "name": "brew",
-      "source": "./"
+      "source": "./",
+      "description": "AI email marketing in Cursor through Brew's official hosted MCP server. Ask your agent to design on-brand emails and newsletters from a prompt, send and schedule email campaigns, build welcome, onboarding, abandoned cart and trial conversion automations, import contacts and build audience segments, check deliverability, sending domains and inbox rendering, and read campaign analytics. OAuth sign-in with no API key to paste, and Brew asks for confirmation before anything reaches real recipients."
     }
   ]
 }

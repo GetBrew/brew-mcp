@@ -1,15 +1,21 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brew",
-  "version": "1.0.0",
-  "description": "Generate, send, schedule, automate, and analyze on-brand email with Brew",
+  "version": "1.1.0",
+  "description": "Design, send, schedule, automate and analyze on-brand email with Brew's hosted MCP server",
   "author": {
     "name": "Brew",
     "email": "support@brew.new",
     "url": "https://brew.new"
   },
-  "homepage": "https://brew.new",
+  "homepage": "https://brew.new/mcp",
   "repository": "https://github.com/GetBrew/brew-mcp",
   "license": "MIT",
-  "keywords": ["email", "brew", "campaigns", "mcp", "marketing"]
+  "keywords": [
+    "email",
+    "brew",
+    "campaigns",
+    "mcp",
+    "marketing"
+  ]
 }

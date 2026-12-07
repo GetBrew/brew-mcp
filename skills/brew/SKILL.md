@@ -1,31 +1,49 @@
 ---
 name: brew
-description: Use when working with the Brew email platform — generating and sending emails, scheduling, automations, audiences/segments, analytics, or connecting the Brew MCP. Always use this skill when the user mentions Brew, even for simple tasks like "send a campaign".
+description: Use when working with Brew, the AI email marketing platform, over its hosted MCP server. Covers connecting, choosing a brand, designing emails, sending campaigns, automations, audiences, contacts, sending domains and analytics. Always use this skill when the user mentions Brew, even for a simple task like "send a campaign", then follow the more specific Brew skill if one matches.
 ---
 
 # Brew
 
-Brew is the AI-native email platform. Agents talk to it over the hosted MCP at `https://brew.new/api/mcp`. The connection is OAuth 2.1: the user signs in with Brew and chooses a brand or organization. A brand connection acts on its bound brand; an organization connection requires `brand_id` for every brand-scoped tool. Call `get_brew_capabilities` to discover the connection scope and `list_brands` before choosing a brand.
+Brew is an AI-native email platform. Agents use it through the hosted MCP server at `https://brew.new/api/mcp` (Streamable HTTP). The connection is OAuth 2.1 with the single scope `brew:all`: the user signs in with Brew and chooses one brand, several brands, or their organization.
 
-Start with `get_brew_capabilities`. It returns the live tool catalog, credit costs, and guided workflows.
+## Start here
 
-## Create then send
+1. If the Brew tools are not connected, ask the user to open Cursor's MCP settings, select Brew and sign in.
+2. A one-brand connection acts on that brand. Any other connection needs a `brand_id` on brand tools: call `list_brands` and ask the user which brand to use. There is no default brand.
+3. Use `get_brew_capabilities` when you need the current tool list, or pass `tool` or `topic` for one schema. Do not guess tool names or fields.
+4. `get_brand` shows whether the brand is `ready`. Do not design or send while it is still extracting.
 
-1. `create_email` from a prompt. Iterate with `edit_email`.
-2. `send_email` with the `emailId`, a `subject`, `test: true` and one `to` address to QA. A test reaches only a teammate with access to the brand, an address on a verified sending domain of the brand, or, on an OAuth connection (not an API key), the signed-in person's own address or one on their company domain; anyone else is refused with `TEST_RECIPIENT_NOT_ALLOWED`. On OAuth and organization connections a test to anyone but the signed-in person first returns `confirmation_required`, handled as in step 5.
-3. `list_domains` (need a verified sender) and `list_audiences` (or `create_audience`).
-4. For a live send, call `send_email` with the `emailId`, a `subject` (the design's `subjectLine` from `get_email` reuses it), `audienceId`, `domainId`, and a unique `idempotency_key`, but **omit `confirmed`**.
-5. Brew returns `confirmation_required` plus the recipient count. Show that to the user. Only after they approve, call again with the same inputs, `confirmed: true`, and the returned `confirmation_id`.
-6. `get_email_analytics` with `report: { kind: "sends" }` after it goes out.
+## Pick the matching skill
 
-Never send to a live audience without that confirmation step. Live sends require a verified marketing domain and opted-in recipients. Transactional mail uses an event-triggered automation and a transactional-purpose domain; follow the current hosted contract.
+| Task | Skill |
+| --- | --- |
+| Draft, test and send or schedule a campaign | `brew-send-campaign` |
+| Welcome or onboarding series | `brew-welcome-flow` |
+| Abandoned cart, trial conversion and other event flows | `brew-event-flows` |
+| Create a brand from a website, set up its sending domain | `brew-import-brand` |
+| Contacts, imports, audiences and segments | `brew-audiences` |
+| Audit, rendering, domain health and inbox placement before a send | `brew-pre-send-check` |
+| Move from Mailchimp, Klaviyo or another platform | `brew-migrate` |
+| Campaign and automation performance report | `brew-performance-report` |
 
-## Other workflows
+## Create then send, in short
 
-- **Segment and send:** `search_contacts` → `create_audience` with filters → design → send.
-- **Automation:** `save_trigger` → design emails → `save_automation` → `test_automation` → `save_automation { published: true }`. Publishing can require confirmation: show the returned request and repeat only after approval with `confirmed: true` and its `confirmation_id`.
-- **Import contacts:** `import_contacts_csv` for CSV text, `import_contacts` for JSON rows. Import only people who opted in. Run it with `dryRun: true` first to read the counts. On OAuth and organization connections the real import returns `confirmation_required` with how many rows create a subscribed contact and the consent record the call wrote. Show that to the user, and repeat the call with `confirmed: true` and its `confirmation_id` only after they approve. Passing `consent` does not skip this step.
-- **Images:** `create_email` and `edit_email` make imagery inside a design. Standalone image, GIF and image-transform tools exist on clients other than Claude, and `get_brew_capabilities` lists them when the connection has them. If it lists none, ask for the imagery as part of the email.
-- **Analyze:** `get_email_analytics` with the `overview`, `sends`, and `events` report kinds. Summarize wins, deliverability issues, and the next experiment.
+1. `create_email` from the user's request, passed word for word as `prompt`. Change it with `edit_email`. Each edit makes a new version; `restore_email_version` goes back.
+2. `send_email` with the `emailId`, a `subject`, `test: true` and one `to` address. A test reaches only a teammate with access to the brand, an address on a verified sending domain of the brand, or, on an OAuth connection, the signed-in person's own address or one on their company domain. Anyone else is refused with `TEST_RECIPIENT_NOT_ALLOWED`.
+3. `list_domains` for a verified marketing domain and `list_audiences` for the audience.
+4. For the live send, call `send_email` with the `emailId`, `subject`, `audienceId`, `domainId` and a unique `idempotency_key`, and leave out `confirmed`.
+5. Brew returns `confirmation_required` with the recipient count. Show it to the user. Only after they approve, call again with the same inputs, `confirmed: true` and the returned `confirmation_id`.
+6. `get_email_analytics` with `report: { kind: "sends" }` once it has gone out.
+
+Never send to a live audience without that confirmation step. Campaigns need a verified marketing domain and subscribed contacts. Transactional mail goes through an event-triggered automation on a transactional sending domain, which is set up in the Brew app.
+
+## Other things Brew can do
+
+- **Import a design:** `import_email` takes HTML, MJML, React Email JSX, a .eml file, a Figma frame or a picture of an email.
+- **Templates and flows:** `search_templates` and `list_flows` browse public examples. `create_email` takes a template's `emailId` as `referenceEmailId`.
+- **Images:** `create_email` and `edit_email` make imagery inside a design. `search_brand_images` and `add_image` manage the brand library. Standalone image tools are listed by `get_brew_capabilities` when the connection has them.
+- **Export:** `export_email` sends a design as a template to an email provider already connected in Brew (`list_integrations`).
+- **Feedback:** `report_tool_issue` files a diagnostic report for a failed call, and `submit_feedback` sends the user's own message to the Brew team. Use them only when the user asks.
 
 Docs: https://docs.brew.new/api-reference/mcp/overview
