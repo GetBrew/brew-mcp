@@ -36,5 +36,5 @@ Only state numbers the tools returned. Opens are affected by mail privacy featur
 
 ## 4. Follow-ups the user may ask for
 
-- **Resend to people who did not open:** `create_audience_from_events` with `cohort.exclude` builds that audience. Sending to it is a new campaign and needs the test and confirmation steps in `brew-send-campaign`.
+- **Resend to people who did not open:** `create_audience` with `cohort` and `cohort.exclude` builds that audience. Sending to it is a new campaign and needs the test and confirmation steps in `brew-send-campaign`.
 - **Usage:** `get_usage` shows the plan, AI credits and monthly send allowance.

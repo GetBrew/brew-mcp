@@ -24,14 +24,14 @@ Brew sends real email to real people. These rules apply to every Brew MCP tool c
 
 ## Contacts and consent
 
-- Import only people who opted in. Run `import_contacts` or `import_contacts_csv` with `dryRun: true` first and show the counts.
+- Import only people who opted in. Run `import_contacts` (JSON `contacts` or raw `csv`) with `dryRun: true` first and show the counts.
 - A real import returns `confirmation_required` with how many rows create a subscribed contact. Show it and wait for approval.
 - Brew never re-subscribes a contact who opted out. Do not try to work around that.
-- `search_contacts`, `list_domain_unsubscribes` and `list_webhook_events` return personal data. Show only what the user asked for, and do not paste contact lists into files, commits or logs.
+- `search_contacts` and `list_webhooks` (`view: { kind: "events" }`) return personal data. Show only what the user asked for, and do not paste contact lists into files, commits or logs.
 
 ## Destructive actions
 
-- `delete_contacts`, `delete_email`, `delete_audience`, `delete_automation`, `delete_trigger`, `delete_domain`, `delete_contact_field`, `delete_email_group` and `delete_brand_image` are permanent. Name exactly what will be removed, ask first, and follow the same confirmation flow.
+- `delete_contacts`, `delete_email`, `delete_audience`, `delete_automation`, `delete_trigger`, `delete_domain`, `delete_contact_field` and `delete_email_group` are permanent. Name exactly what will be removed, ask first, and follow the same confirmation flow.
 - `cancel_email_send` stops remaining deliveries. Email already delivered cannot be recalled. Say so.
 
 ## Costs and limits

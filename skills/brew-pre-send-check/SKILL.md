@@ -13,23 +13,22 @@ Run the free checks first. Ask before any check that costs credits or sends a re
 2. `list_domains` shows each domain's verification state and sending purpose. A campaign needs a verified marketing domain.
 3. `get_domain_health` with the `domainId` gives a verdict with DNS and authentication signals (SPF, DKIM, DMARC), bounce and complaint rates, and placement history. Fix what it flags first.
 4. `list_audiences` with the `audienceId` and `include: ["count"]` confirms who would receive it.
-5. `list_email_comments` shows open comments teammates left on the design.
-6. `get_usage` shows remaining AI credits and monthly send allowance, so the send is not refused part way.
+5. `get_usage` shows remaining AI credits and monthly send allowance, so the send is not refused part way.
 
 ## 2. Content audit (5 credits for a complete audit)
 
-`audit_email` with the `emailId`, the `subject` to judge, and `sendingPurpose` (`marketing` requires an unsubscribe link and postal address). A partial result is free and does not establish readiness. `get_email_audit` reads a saved audit again without paying. Fix findings with `edit_email`, then audit again.
+`audit_email` with the `emailId`, the `subject` to judge, and `sendingPurpose` (`marketing` requires an unsubscribe link and postal address). A partial result is free and does not establish readiness. `get_email_check` with `check: { kind: "audit", auditId }` reads a saved audit again without paying. Fix findings with `edit_email`, then audit again.
 
 ## 3. Inbox client rendering (10 credits)
 
-`test_email_rendering` with the `emailId` returns screenshots for popular Gmail, Outlook, Apple Mail and iOS clients, or the `clients` you list. The call waits while screenshots render. Read any that are still rendering with `get_email_rendering` and the returned `previewId`. For a plain preview, `get_email` is free.
+`test_email_rendering` with the `emailId` returns screenshots for popular Gmail, Outlook, Apple Mail and iOS clients, or the `clients` you list. The call waits while screenshots render. Read any that are still rendering with `get_email_check` (`check: { kind: "rendering", previewId }`). For a plain preview, `get_email` is free.
 
 ## 4. Inbox placement (10 credits, sends a real seed email)
 
 Tell the user this sends a real email from their domain to Brew's seed inboxes, and get a yes first.
 
 1. `create_inbox_placement_test` with `emailId` and a verified `domainId`. Optional `subject`, `previewText` and `providers`.
-2. Results take several minutes. `get_inbox_placement_results` with `emailId` and `testId` reads them. While it is queued or running, tell the user and read again later, not in a loop.
+2. Results take several minutes. `get_email_check` with `check: { kind: "placement", emailId, testId }` reads them. While it is queued or running, tell the user and read again later, not in a loop.
 3. Read inbox versus spam per provider, Gmail tab placement, authentication on the received mail, and the spam filter verdict with the rules that fired.
 4. To compare variants, run another test that changes only the `subject` or `previewText`. Reading results with no `testId` lists a design's tests side by side.
 

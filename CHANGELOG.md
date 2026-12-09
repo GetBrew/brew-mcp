@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 - 2026-12-09
+
+Synced README, skills and safety rule with Brew MCP contract `5.0.0` (73 brand tools / 74 organization tools across all hosts).
+
+- Updated tool counts and tables in `README.md` from 99/100 to 73/74.
+- Replaced retired and merged tool names across skills and `rules/brew.mdc`: `import_contacts` (JSON or CSV), `create_audience` (filters, copy or event cohort), `get_email_check` (`audit`, `rendering`, `placement`), `list_triggers` (`triggerEventId` + `contractFormat`), `list_integration_events` (optional `eventId`), `list_webhooks` (`view`), and `list_trigger_fires`.
+- Removed references to removed customer MCP tools (`report_tool_issue`, `submit_feedback`, `list_email_comments`, `delete_brand_image`, `add_domain_unsubscribes`, `list_domain_unsubscribes`, `infer_payload_contract`, `ensure_integration_event_trigger`, and standalone image tools).
+
 ## 1.1.0 - 2026-12-07
 
 Prepared for Cursor Marketplace review and brought in line with the current Brew MCP server.

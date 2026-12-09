@@ -42,8 +42,7 @@ Never send to a live audience without that confirmation step. Campaigns need a v
 
 - **Import a design:** `import_email` takes HTML, MJML, React Email JSX, a .eml file, a Figma frame or a picture of an email.
 - **Templates and flows:** `search_templates` and `list_flows` browse public examples. `create_email` takes a template's `emailId` as `referenceEmailId`.
-- **Images:** `create_email` and `edit_email` make imagery inside a design. `search_brand_images` and `add_image` manage the brand library. Standalone image tools are listed by `get_brew_capabilities` when the connection has them.
+- **Images:** `create_email` and `edit_email` create imagery inside a design (also saved to the Assets page in Brew). `search_brand_images`, `add_image` and `create_image_upload` manage logos and uploaded or website brand images.
 - **Export:** `export_email` sends a design as a template to an email provider already connected in Brew (`list_integrations`).
-- **Feedback:** `report_tool_issue` files a diagnostic report for a failed call, and `submit_feedback` sends the user's own message to the Brew team. Use them only when the user asks.
 
 Docs: https://docs.brew.new/api-reference/mcp/overview

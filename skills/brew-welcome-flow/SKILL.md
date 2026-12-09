@@ -15,8 +15,8 @@ Agree on the number of emails, the gap between them, and the goal of each (for e
 
 Pick one:
 
-- **Event from the user's app:** `save_trigger` with a `title` such as `User signed up` and a `payloadSchema` that includes a required top-level string `email`. To derive the schema from a real payload, use `infer_payload_contract`, then `set_trigger_contract`.
-- **Event from a connected source** (for example PostHog, Stripe or Shopify): `list_integration_events` to find it, `describe_integration_event` for its variables, then `ensure_integration_event_trigger`. Do not use `save_trigger` for these.
+- **Event from the user's app:** `save_trigger` with a `title` such as `User signed up` and a `payloadSchema` that includes a required top-level string `email`, then `set_trigger_contract` if you need typed fields, dates or enums.
+- **Event from a connected source** (for example PostHog, Stripe or Shopify): `list_integration_events` to find it and pass its `eventId` to inspect its variables. Attach the integration event as a trigger in Brew Automations (or reuse an existing `triggerEventId` from `list_triggers`). Do not use `save_trigger` for these.
 
 Check `list_triggers` first so you reuse an existing signup trigger instead of creating a duplicate. Keep the `triggerEventId`.
 
@@ -55,6 +55,6 @@ Read the node and connection shapes with `get_brew_capabilities` and `tool: "sav
 
 ## 8. Go live and monitor
 
-- For an app event, the user's backend fires the trigger through the Brew API. `get_trigger_contract` with `format: "ts"`, `"zod"` or `"jsonschema"` returns the payload type to paste into their code.
+- For an app event, the user's backend fires the trigger through the Brew API. `list_triggers` with `triggerEventId` and `contractFormat: "ts"`, `"zod"` or `"jsonschema"` returns the payload type to paste into their code.
 - `fire_trigger_event` starts the flow for a real contact and sends real email. Use it only when the user asks, with an `idempotency_key`, and follow the confirmation step.
 - `list_automations` with `analytics: {}` shows performance. `save_automation` with `paused: true` freezes a live flow without unpublishing it.

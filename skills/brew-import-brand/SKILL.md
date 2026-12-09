@@ -14,7 +14,7 @@ Brew reads a website and builds a brand: name, description, links, logos, an ema
 
 ## 2. Create
 
-1. `create_brand` with `url` (a website URL or bare domain). Optional: `instructions` for anything the extraction should treat as authoritative (brand name, colors, fonts, voice), `includePaths` for extra pages, `excludePaths` and `excludeSubdomains` for parts of the site to skip.
+1. `create_brand` with `url` (a website URL or bare domain) and optional `instructions` for anything the extraction should treat as authoritative (brand name, colors, fonts, voice).
 2. Keep the returned `brandId` and pass it as `brand_id` from here on.
 3. Extraction takes minutes. Read `get_brand` and tell the user it is in progress. Check again later rather than in a tight loop. Do not design or send until `ready` is true. If extraction fails, report it instead of creating a second brand.
 

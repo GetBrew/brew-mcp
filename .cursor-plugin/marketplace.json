@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Brew's official plugin: hosted MCP server, skills and a safety rule for AI email marketing.",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "plugins": [
     {

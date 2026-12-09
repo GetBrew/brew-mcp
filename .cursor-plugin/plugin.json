@@ -2,7 +2,7 @@
   "name": "brew",
   "displayName": "Brew: AI Email Marketing",
   "description": "AI email marketing in Cursor through Brew's official hosted MCP server. Ask your agent to design on-brand emails and newsletters from a prompt, send and schedule email campaigns, build welcome, onboarding, abandoned cart and trial conversion automations, import contacts and build audience segments, check deliverability, sending domains and inbox rendering, and read campaign analytics. OAuth sign-in with no API key to paste, and Brew asks for confirmation before anything reaches real recipients.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": {
     "name": "Brew",
     "email": "support@brew.new",
