@@ -126,18 +126,18 @@ We are moving from Mailchimp to Brew. Make a migration plan and start with a dry
 
 ## What the agent can do
 
-The Brew MCP server exposes 99 tools on a brand connection and 100 on an organization connection, which adds `create_brand` (counted from Brew's contract matrix in December 2026). The live server is the source of truth: `get_brew_capabilities` returns the current catalog, and the full list is in the [tool reference](https://docs.brew.new/api-reference/mcp/tools).
+The Brew MCP server exposes 73 tools on a brand connection and 74 on an organization connection, which adds `create_brand` (MCP contract `5.0.0`). The live server is the source of truth: `get_brew_capabilities` returns the current catalog, and the full list is in the [tool reference](https://docs.brew.new/api-reference/mcp/tools).
 
 | Area | Examples of tools |
 | --- | --- |
 | Email design | `create_email`, `edit_email`, `import_email` (HTML, MJML, React Email, .eml, Figma, image), `clone_email`, `restore_email_version`, `search_templates` |
 | Sending | `send_email` (test, campaign, scheduled, gradual), `pause_email_send`, `resume_email_send`, `cancel_email_send` |
-| Contacts and audiences | `search_contacts`, `import_contacts`, `import_contacts_csv`, `validate_contacts`, `create_audience`, `create_audience_from_events`, `list_contact_fields` |
+| Contacts and audiences | `search_contacts`, `import_contacts` (JSON or CSV), `validate_contacts`, `create_audience` (filters, copy or event cohort), `list_contact_fields` |
 | Automations | `save_trigger`, `save_automation`, `test_automation`, `run_automation`, `fire_trigger_event`, `list_integration_events` |
-| Domains and deliverability | `create_domain`, `verify_domain`, `get_domain_health`, `audit_email`, `test_email_rendering`, `create_inbox_placement_test` |
-| Analytics | `get_email_analytics`, `list_automations`, `list_automation_runs`, `list_insights` |
-| Brand and media | `list_brands`, `get_brand`, `update_brand`, `create_brand`, `search_brand_images`, `add_image` |
-| Account | `get_usage`, `list_integrations`, `list_webhooks`, `report_tool_issue`, `submit_feedback` |
+| Domains and deliverability | `create_domain`, `verify_domain`, `get_domain_health`, `audit_email`, `test_email_rendering`, `create_inbox_placement_test`, `get_email_check` |
+| Analytics | `get_email_analytics`, `list_automations`, `list_automation_runs`, `list_trigger_fires`, `list_insights` |
+| Brand and media | `list_brands`, `get_brand`, `update_brand`, `create_brand`, `search_brand_images`, `add_image`, `create_image_upload` |
+| Account | `get_usage`, `list_integrations`, `list_webhooks`, `get_brew_capabilities` |
 
 The server also offers guided workflow prompts, including `launch_email_campaign`, `build_segment_and_send`, `set_up_automation`, `improve_deliverability` and `analyze_campaign_performance`.
 
@@ -148,8 +148,8 @@ On the OAuth connection this plugin uses, these calls stop and ask before they a
 - **Sending:** `send_email` for a campaign, and for a test to anyone other than the signed-in person.
 - **Automations:** publishing or resuming with `save_automation`, launching with `run_automation`, firing with `fire_trigger_event`, and `test_automation` with a real test recipient.
 - **Resuming delivery:** `resume_email_send`, `resume_audience_run`, and `verify_domain` when it would release held campaigns.
-- **Contact imports:** `import_contacts` and `import_contacts_csv`.
-- **Deletes:** contacts, contact fields, designs, folders, audiences, automations, triggers, domains and brand images.
+- **Contact imports:** `import_contacts` (JSON rows or CSV text).
+- **Deletes:** contacts, contact fields, designs, folders, audiences, automations, triggers and domains.
 
 The first call returns `confirmation_required` with what would happen, for example the recipient count, and changes nothing. The agent shows that to you. Only after you approve does it repeat the same call with `confirmed: true` and the returned `confirmation_id`, which is valid for those exact arguments for 15 minutes. An `idempotency_key` makes a retry replay the original result instead of sending twice.
 
@@ -165,7 +165,7 @@ Details: [Authentication and scoping](https://docs.brew.new/api-reference/mcp/au
 
 **What you grant.** At sign-in you choose one brand, several brands, or your organization. Brew issues an OAuth token with the single scope `brew:all`, bound to that choice. The agent cannot reach brands you did not select. Within that scope it can read and change email designs, contacts, audiences, automations, triggers and sending domains, send test and live email subject to the confirmation step above, and read analytics, usage and connected integrations.
 
-**What it cannot do over MCP.** It cannot edit your DNS, change billing, connect third-party integrations (a person does that in the Brew app), create or change webhook endpoints, read webhook signing secrets, or remove an address from an unsubscribe list.
+**What it cannot do over MCP.** It cannot edit your DNS, change billing, connect third-party integrations (a person does that in the Brew app), create or change webhook endpoints, read webhook signing secrets, delete brand images (managed on the Assets page), or manage domain unsubscribe lists.
 
 **Data that passes through Cursor.** Tool results are returned to the agent in your Cursor session and can include contact names and email addresses, subscription status, custom contact fields, email content, brand details, and engagement and delivery records. Cursor's own privacy settings apply to that conversation.
 

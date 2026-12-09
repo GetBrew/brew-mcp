@@ -26,9 +26,9 @@ Ask the user for, or help them export from the old platform:
 
 1. Import only people who opted in. Do not import the unsubscribed, bounced or complained exports as subscribed contacts.
 2. `list_contact_fields`, then `create_contact_field` for each custom property to keep (plan, signup date, last order).
-3. `import_contacts_csv` with `dryRun: true` on a first batch. Check the mapping and the counts with the user. Each call takes up to 1,000 rows; set `fileName` so batches are easy to find in Import History.
+3. `import_contacts` with `csv` and `dryRun: true` on a first batch. Check the mapping and the counts with the user. Each call takes up to 1,000 rows; set `fileName` so batches are easy to find in Import History.
 4. Run the real import. Brew returns `confirmation_required` with the number of subscribed contacts it will create. Show it, and after approval repeat with `confirmed: true` and the `confirmation_id`.
-5. For suppressions, `add_domain_unsubscribes` adds addresses to the marketing domain's unsubscribe list (up to 1,000 `emails` or a `csv` of up to 10,000 rows per call), so that domain never sends to them.
+5. For domain-level suppressions, upload the unsubscribed, bounced and complained addresses to the marketing domain's unsubscribe list in Brew (or via the public API) so that domain never sends to them. Existing individual contacts can also be opted out with `update_contact` (`subscribed: false`).
 6. `search_contacts` with `count: true` and the old platform's subscriber count should roughly match. Explain any gap.
 
 ## 4. Segments

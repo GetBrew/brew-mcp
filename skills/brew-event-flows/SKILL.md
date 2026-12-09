@@ -11,8 +11,8 @@ These are event automations. The event comes from a source connected to Brew, or
 
 1. `list_integrations` shows which sources are connected. A person connects a source in the Brew app; this tool cannot start that sign-in.
 2. `list_integration_events` with a `query` such as `checkout`, `cart` or `trial` finds live events. Without a query the busiest come first. Use only an `eventId` it returns. Never compose one.
-3. `describe_integration_event` lists the event's properties, the template variable for each, and which hold personal data.
-4. `ensure_integration_event_trigger` with that `eventId` returns the `triggerEventId`. The same event always returns the same trigger.
+3. Pass that `eventId` to `list_integration_events` to read the event's properties, template variables and which fields hold personal data.
+4. Check `list_triggers` for an existing `triggerEventId` for that integration event; if it is not attached yet, have the user attach the integration event in Brew Automations first.
 
 If no connected source sends the event, define a custom one with `save_trigger` (required top-level string `email` in `payloadSchema`) and have the user's app fire it.
 
@@ -26,7 +26,7 @@ Typical choices, to confirm against what `list_integration_events` actually retu
 
 ## 2. Design the emails
 
-1. `create_email` for each step. Put the event's template variables in the prompt where the email should show the cart items, plan name or trial end date, using the variable names from `describe_integration_event`.
+1. `create_email` for each step. Put the event's template variables in the prompt where the email should show the cart items, plan name or trial end date, using the variable names from `list_integration_events`.
 2. `get_email` and record each `emailId` and `emailVersionId`.
 
 Keep it short. Two or three emails is typical: a reminder soon after the event, a follow-up a day later, and a last one before the offer or trial ends.
@@ -51,7 +51,7 @@ These are promotional, so use a marketing domain. Opted-out contacts are skipped
 
 ## 5. Monitor
 
-- `list_trigger_events` shows past fires and the runs they started.
+- `list_trigger_fires` shows past fires and the runs they started.
 - `list_automations` or `get_automation` with `analytics: {}` shows how each step performs.
 - `save_automation` with `paused: true` freezes the flow. `published: false` unpublishes it, and people already in the flow finish unless `stopInFlight: true` is set, which needs confirmation.
 

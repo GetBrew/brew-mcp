@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brew",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Design, send, schedule, automate and analyze on-brand email with Brew's hosted MCP server",
   "author": {
     "name": "Brew",

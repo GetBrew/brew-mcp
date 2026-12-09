@@ -19,7 +19,7 @@ These results contain personal data. Show the user summaries and counts unless t
 
 Import only people who agreed to receive email from this brand.
 
-1. Use `import_contacts_csv` for CSV text (headers map by name, `mapping` overrides columns) or `import_contacts` for JSON rows. Each call takes up to 1,000 rows, so split larger files into batches.
+1. Use `import_contacts` with `csv` (CSV text; headers map by name, `mapping` overrides columns) or `contacts` (JSON rows), not both. Each call takes up to 1,000 rows, so split larger files into batches.
 2. Run it with `dryRun: true` first. Show the user how many contacts would be created, updated and skipped, and any warnings such as `DATE_ORDER_ASSUMED`.
 3. Create any missing custom field with `create_contact_field` before importing values into it.
 4. Run the real import without `confirmed`. On OAuth and organization connections Brew returns `confirmation_required` with how many rows create a subscribed contact and the consent record. Show it, and after the user approves repeat with `confirmed: true` and the `confirmation_id`. Passing `consent` does not skip this step.
@@ -37,9 +37,9 @@ Import only people who agreed to receive email from this brand.
 
 ## Engagement segments
 
-`create_audience_from_events` saves a frozen cohort from email events: `cohort.eventTypes` such as `opened`, `clicked` or `bounced`, within a time window or for one `sendId`. `cohort.exclude` builds the complement, for example everyone in an audience who did not open a send. Read `list_audiences` with the returned `audienceId` and `include: ["build"]` until the build is ready before sending to it.
+`create_audience` with `cohort` saves a frozen snapshot from email events: `cohort.eventTypes` such as `opened`, `clicked` or `bounced`, within a time window or for one `sendId`. `cohort.exclude` builds the complement, for example everyone in an audience who did not open a send. Read `list_audiences` with the returned `audienceId` and `include: ["build"]` until the build is ready before sending to it.
 
 ## Unsubscribes and deletion
 
-- `update_contact` with `subscribed: false` unsubscribes one contact. `add_domain_unsubscribes` adds addresses to one marketing domain's unsubscribe list.
+- `update_contact` with `subscribed: false` unsubscribes one contact. Domain-level unsubscribe lists are managed in Brew or the public API.
 - `delete_contacts` is permanent and returns `confirmation_required` first. List exactly who will be deleted and get approval. `delete_audience` removes the saved filter, not the contacts in it.
