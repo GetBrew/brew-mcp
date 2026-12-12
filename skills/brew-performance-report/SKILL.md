@@ -22,7 +22,13 @@ Ask what the report covers if it is not clear: one campaign, a date range, or ev
 
 Recipient-level events contain personal data. Report aggregates unless the user asks about specific recipients.
 
-## 3. Write the report
+## 3. Check coverage before comparing results
+
+- For grouped events, check `truncated` before reporting a total, even when `groups` is empty. If true, label the result partial, give `coveredFrom` when present and narrow the window or filter by `eventType` before drawing conclusions. A partial scan cannot establish zero activity for the whole period.
+- Use `count` for events. Repeat opens count separately. The response lists up to 200 groups. `otherCount` sums the omitted groups, and one unsubscribe can have several reasons. Use the reported recipient count when available. Never add group recipient counts to estimate unique people.
+- Use the overview for rates within a time window. Label send statistics as lifetime figures. Check for another page before ranking campaigns or claiming a list is complete.
+
+## 4. Write the report
 
 Keep it short and specific:
 
@@ -34,7 +40,7 @@ Keep it short and specific:
 
 Only state numbers the tools returned. Opens are affected by mail privacy features, so treat clicks as the stronger signal. If a number is missing, say so instead of estimating.
 
-## 4. Follow-ups the user may ask for
+## 5. Follow-ups the user may ask for
 
 - **Resend to people who did not open:** `create_audience` with `cohort` and `cohort.exclude` builds that audience. Sending to it is a new campaign and needs the test and confirmation steps in `brew-send-campaign`.
 - **Usage:** `get_usage` shows the plan, AI credits and monthly send allowance.
