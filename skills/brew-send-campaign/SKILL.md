@@ -5,7 +5,7 @@ description: Draft, test and send or schedule a one-off email campaign or newsle
 
 # Send a campaign safely
 
-A campaign is one design sent once to a saved audience from a verified marketing domain. Drafting and testing are safe. The live send needs the user's explicit approval.
+A campaign sends a design to subscribed contacts from a sendable marketing domain. A test sends real email and counts toward the monthly send allowance when delivered. The live send needs the user's explicit approval.
 
 ## 1. Set up
 
@@ -22,7 +22,7 @@ Creating and editing use AI credits. Do not regenerate a design the user already
 
 ## 3. Test
 
-1. `send_email` with `emailId`, `subject`, `test: true` and one `to` address, normally the user's own. Leave out `domainId` to use Brew's test sender.
+1. Use the intended test address. If it is unclear, ask. Call `send_email` with `emailId`, `subject`, `test: true`, one `to` address and a new `idempotency_key`. Reuse the key for retries of this test. Leave out `domainId` to use Brew's test sender.
 2. A test to anyone other than the signed-in person returns `confirmation_required` first. Handle it as in step 5.
 3. Ask the user to check the test in their inbox before going on.
 
@@ -31,7 +31,7 @@ For a fuller check (rules audit, inbox client screenshots, spam placement) use t
 ## 4. Choose audience and sender
 
 1. `list_audiences` to find the audience, then read it again with its `audienceId` and `include: ["count"]` for the size a send would target. For `audienceId: "all"` use `search_contacts` with `count: true`.
-2. `list_domains` and pick a verified domain whose sending purpose is marketing. If there is none, stop and use `brew-import-brand` to set one up.
+2. Choose a domain from `list_domains` with `sendable: true` and `sendingPurpose: "marketing"`. A verified domain can have sending disabled. Check remaining pages before concluding there is no eligible sender. If there is none, stop and use `brew-import-brand` to set one up.
 3. Show the user: the preview or Open-in-Brew link, subject, preview text, from address, audience name, recipient count, and send time.
 
 ## 5. Send or schedule

@@ -15,7 +15,7 @@ Brew sends real email to real people. These rules apply to every Brew MCP tool c
 
 ## Anything that reaches people
 
-- Send a test first: `send_email` with `test: true` and one `to` address. Wait for the user to say the test looks right.
+- Confirm the intended test address before using `send_email` with `test: true` and one `to` address. Each delivered test counts toward the monthly send allowance. Wait for the user to say the test looks right.
 - Before a live send, show the user the email preview or its Open-in-Brew link, the subject, the sending domain, the audience name and the current recipient count (`list_audiences` with the `audienceId` and `include: ["count"]`, or `search_contacts` with `count: true` for `audienceId: "all"`).
 - Call `send_email`, `run_automation`, `fire_trigger_event`, `resume_email_send`, `resume_audience_run` and a publishing `save_automation` without `confirmed` first. On OAuth and organization connections Brew answers `confirmation_required` and does nothing. Show that request to the user. Only after they approve, repeat the same call with `confirmed: true` and the returned `confirmation_id`.
 - Never set `confirmed: true` on a first call, never reuse a `confirmation_id` for different arguments, and never treat an earlier approval as approval for a new send.
@@ -37,7 +37,7 @@ Brew sends real email to real people. These rules apply to every Brew MCP tool c
 ## Costs and limits
 
 - Some tools use AI credits or plan allowance, for example `create_email`, `edit_email`, `audit_email`, `test_email_rendering`, `create_inbox_placement_test` and `validate_contacts`. Say so before running a paid check the user did not ask for. `get_usage` reads the plan, credits and monthly send allowance.
-- A live campaign needs a verified marketing sending domain (`list_domains`). Brew cannot edit the user's DNS: show the records from `create_domain` and let the user publish them before `verify_domain`.
+- For a live campaign, choose a domain from `list_domains` with `sendable: true` and `sendingPurpose: "marketing"`. Brew cannot edit the user's DNS: show the records from `create_domain` and let the user publish them before `verify_domain`.
 
 ## Secrets
 

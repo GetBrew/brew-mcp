@@ -30,13 +30,13 @@ Brew is an AI-native email platform. Agents use it through the hosted MCP server
 ## Create then send, in short
 
 1. `create_email` from the user's request, passed word for word as `prompt`. Change it with `edit_email`. Each edit makes a new version; `restore_email_version` goes back.
-2. `send_email` with the `emailId`, a `subject`, `test: true` and one `to` address. A test reaches only a teammate with access to the brand, an address on a verified sending domain of the brand, or, on an OAuth connection, the signed-in person's own address or one on their company domain. Anyone else is refused with `TEST_RECIPIENT_NOT_ALLOWED`.
-3. `list_domains` for a verified marketing domain and `list_audiences` for the audience.
+2. `send_email` with the `emailId`, a `subject`, `test: true` and one `to` address. A delivered test counts toward monthly sends. A test reaches only a teammate with access to the brand, an address on a verified sending domain of the brand, or, on an OAuth connection, the signed-in person's own address or one on their company domain. Anyone else is refused with `TEST_RECIPIENT_NOT_ALLOWED`.
+3. Choose a domain from `list_domains` with `sendable: true` and `sendingPurpose: "marketing"`. Use `list_audiences` for the audience.
 4. For the live send, call `send_email` with the `emailId`, `subject`, `audienceId`, `domainId` and a unique `idempotency_key`, and leave out `confirmed`.
 5. Brew returns `confirmation_required` with the recipient count. Show it to the user. Only after they approve, call again with the same inputs, `confirmed: true` and the returned `confirmation_id`.
 6. `get_email_analytics` with `report: { kind: "sends" }` once it has gone out.
 
-Never send to a live audience without that confirmation step. Campaigns need a verified marketing domain and subscribed contacts. Transactional mail goes through an event-triggered automation on a transactional sending domain, which is set up in the Brew app.
+Never send to a live audience without that confirmation step. Campaigns need a sendable marketing domain and subscribed contacts. Transactional mail goes through an event-triggered automation on a transactional sending domain, which is set up in the Brew app.
 
 ## Other things Brew can do
 
