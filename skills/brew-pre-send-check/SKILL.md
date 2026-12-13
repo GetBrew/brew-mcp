@@ -10,7 +10,7 @@ Run the free checks first. Ask before any check that costs credits or sends a re
 ## 1. Free checks
 
 1. `get_email` with the `emailId` shows the current design and its subject. Confirm this is the version the user means.
-2. `list_domains` shows each domain's verification state and sending purpose. A campaign needs a verified marketing domain.
+2. `list_domains` shows each domain's verification state and sending purpose. For a campaign, require both `sendable: true` and `sendingPurpose: "marketing"`. A verified domain can have sending disabled.
 3. `get_domain_health` with the `domainId` gives a verdict with DNS and authentication signals (SPF, DKIM, DMARC), bounce and complaint rates, and placement history. Fix what it flags first.
 4. `list_audiences` with the `audienceId` and `include: ["count"]` confirms who would receive it.
 5. `get_usage` shows remaining AI credits and monthly send allowance, so the send is not refused part way.

@@ -155,8 +155,8 @@ The first call returns `confirmation_required` with what would happen, for examp
 
 Other limits enforced by Brew, not by the agent:
 
-- A campaign goes only from a verified marketing sending domain to existing subscribed contacts. `send_email` never creates contacts.
-- A test send reaches only a teammate with access to the brand, an address on one of the brand's verified sending domains, or your own address or company domain.
+- A campaign goes only from a sendable marketing domain (`sendable: true`, `sendingPurpose: "marketing"`) to existing subscribed contacts. `send_email` never creates contacts.
+- A delivered test counts toward your monthly send allowance. A test send reaches only a teammate with access to the brand, an address on one of the brand's verified sending domains, or your own address or company domain.
 - A contact who opted out is never re-subscribed by an import or update.
 
 Details: [Authentication and scoping](https://docs.brew.new/api-reference/mcp/authentication-and-scoping).
