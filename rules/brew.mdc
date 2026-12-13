@@ -11,12 +11,12 @@ Brew sends real email to real people. These rules apply to every Brew MCP tool c
 
 - Use only tool names the connection lists. `get_brew_capabilities` returns the current catalog and, with `tool` or `topic`, the schema for one tool. Do not guess names or fields.
 - Never invent an id. `emailId`, `audienceId`, `domainId`, `automationId`, `triggerEventId`, `sendId` and `brand_id` come from a Brew result (`list_emails`, `list_audiences`, `list_domains`, `list_automations`, `list_triggers`, `get_email_analytics`, `list_brands`).
-- On a connection that covers several brands or an organization, call `list_brands` and ask the user which brand to use. There is no default brand. Pass the same `brand_id` on every step and never mix ids across brands.
+- On a connection that covers several brands or an organization, call `list_brands` and ask the user which brand to use. There is no default brand. Pass the same `brand_id` on brand-scoped calls and never mix ids across brands.
 
 ## Anything that reaches people
 
 - Confirm the intended test address before using `send_email` with `test: true` and one `to` address. Each delivered test counts toward the monthly send allowance. Wait for the user to say the test looks right.
-- Before a live send, show the user the email preview or its Open-in-Brew link, the subject, the sending domain, the audience name and the current recipient count (`list_audiences` with the `audienceId` and `include: ["count"]`, or `search_contacts` with `count: true` for `audienceId: "all"`).
+- Before a live send, confirm consent and check the monthly allowance with `get_usage` (omit `brand_id`). Show the preview or Open-in-Brew link, subject, sending domain, audience name and an estimate from `list_audiences` with `include: ["count"]`. For `audienceId: "all"`, `search_contacts` with `count: true` includes opt-outs. Show the eligible count from the confirmation preview if available. If unavailable, say the final count is unknown. A brand API key can send immediately, so get approval before its first call.
 - Call `send_email`, `run_automation`, `fire_trigger_event`, `resume_email_send`, `resume_audience_run` and a publishing `save_automation` without `confirmed` first. On OAuth and organization connections Brew answers `confirmation_required` and does nothing. Show that request to the user. Only after they approve, repeat the same call with `confirmed: true` and the returned `confirmation_id`.
 - Never set `confirmed: true` on a first call, never reuse a `confirmation_id` for different arguments, and never treat an earlier approval as approval for a new send.
 - Pass a new `idempotency_key` for each intended send, launch or trigger fire, and reuse that same key when retrying it, so a retry cannot send twice.
